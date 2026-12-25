@@ -1,11 +1,13 @@
 import json
 import logging
 import os
+from functools import lru_cache
 
 import azure.functions as func
 from azure.core import MatchConditions
 from azure.core.exceptions import HttpResponseError, ResourceExistsError, ResourceNotFoundError
 from azure.data.tables import TableClient, UpdateMode
+from azure.identity import DefaultAzureCredential
 
 app = func.FunctionApp(http_auth_level=func.AuthLevel.ANONYMOUS)
 
@@ -15,10 +17,14 @@ CLE_LIGNE = "visites"
 ESSAIS_MAX = 5
 
 
+@lru_cache
 def obtenir_table() -> TableClient:
-    """Ouvre une connexion à la table du compteur."""
-    connexion = os.environ["TABLES_CONNECTION"]
-    return TableClient.from_connection_string(connexion, table_name=NOM_TABLE)
+    """Ouvre une connexion à la table du compteur, avec une identité au lieu d'une clé."""
+    return TableClient(
+        endpoint=os.environ["TABLES_URL"],
+        table_name=NOM_TABLE,
+        credential=DefaultAzureCredential(),
+    )
 
 
 def incrementer(table) -> int:
