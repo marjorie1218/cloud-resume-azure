@@ -72,6 +72,8 @@ def visites(req: func.HttpRequest) -> func.HttpResponse:
             mimetype="application/json",
         )
 
+    logging.info("Visite numéro %d", total)
+
     return func.HttpResponse(
         json.dumps({"visites": total}),
         status_code=200,
